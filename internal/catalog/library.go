@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 )
@@ -68,4 +69,32 @@ func (l *Library) Books() []*Book {
 	})
 
 	return out
+}
+
+// Borrow checks out the book with the given ISBN to reader.
+// It returns ErrNotFound if there is no such book
+// and ErrNotAvailable if the book is already checked out.
+func (l *Library) Borrow(isbn, reader string) error {
+	b, ok := l.Find(isbn)
+	if !ok {
+		return fmt.Errorf("borrow book %s: %w", isbn, ErrNotFound)
+	}
+	if err := b.CheckOut(); err != nil {
+		return fmt.Errorf("borrow book %s: %w", isbn, err)
+	}
+	return nil
+}
+
+// Return returns the book with ISBN to the library.
+// Returns ErrNotFound if there is no such a book
+// and ErrNotBorrowed if the book is already available
+func (l *Library) Return(isbn string) error {
+	b, ok := l.Find(isbn)
+	if !ok {
+		return fmt.Errorf("return book %s: %w", isbn, ErrNotFound)
+	}
+	if err := b.Return(); err != nil {
+		return fmt.Errorf("return book %s: %w", isbn, err)
+	}
+	return nil
 }

@@ -17,5 +17,6 @@ func main() {
 	demoFilter(lib)
 	demoStats(lib)
 	demoKinds(dune, mag)
+	demoBorrow(lib)
 
 }

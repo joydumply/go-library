@@ -1,7 +1,6 @@
 package catalog
 
 import (
-	"errors"
 	"fmt"
 )
 
@@ -41,18 +40,23 @@ func (b *Book) IsAvailable() bool {
 }
 
 // CheckOut marks the book as borrowed.
-// It returns an error if the book is already checked out.
+// It returns an ErrNotAvailable if the book is already checked out.
 func (b *Book) CheckOut() error {
 	if !b.available {
-		return errors.New("book is not available")
+		return ErrNotAvailable
 	}
 	b.available = false
 	return nil
 }
 
 // Return marks the book as available again.
-func (b *Book) Return() {
+// Returns an ErrNotBorrowed if the book is already available.
+func (b *Book) Return() error {
+	if b.available {
+		return ErrNotBorrowed
+	}
 	b.available = true
+	return nil
 }
 
 // PrintStatus prints whether the book is available.

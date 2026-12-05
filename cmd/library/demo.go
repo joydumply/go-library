@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	"github.com/joydumply/go-library/internal/catalog"
@@ -123,4 +124,41 @@ func demoKinds(b *catalog.Book, mag *catalog.Magazine) {
 	fmt.Println(catalog.Kind(b))
 	fmt.Println(catalog.Kind(mag))
 	fmt.Println(catalog.Kind(42))
+}
+
+func demoBorrow(lib *catalog.Library) {
+	fmt.Println("== borrow ==")
+	const dune = "9780441013593"
+	waitlist := collections.Queue[string]{}
+
+	for _, reader := range []string{"Nik", "Anna", "Vlad"} {
+		err := lib.Borrow(dune, reader)
+		switch {
+		case err == nil:
+			fmt.Println(reader, "borrowed Dune")
+		case errors.Is(err, catalog.ErrNotAvailable):
+			waitlist.Enqueue(reader)
+			fmt.Println(reader, "is waiting for Dune")
+		default:
+			fmt.Println("error", err)
+		}
+	}
+
+	if err := lib.Borrow("000000", "Nik"); errors.Is(err, catalog.ErrNotFound) {
+		fmt.Println("no such book: ", err)
+	}
+
+	for range 4 {
+		if err := lib.Return(dune); err != nil {
+			fmt.Println("error:", err)
+			continue
+		}
+		fmt.Println("Dune returned")
+
+		if next, ok := waitlist.Dequeue(); ok {
+			if err := lib.Borrow(dune, next); err == nil {
+				fmt.Println(next, "borrowed Dune")
+			}
+		}
+	}
 }
