@@ -176,3 +176,8 @@ func demoValidation(lib *catalog.Library) {
 		fmt.Println("first invalid field:", ve.Field)
 	}
 }
+
+func demoPanic() {
+	var lib *catalog.Library // no constructor: nil pointer
+	lib.Borrow("9780441013593", "Nik")
+}
