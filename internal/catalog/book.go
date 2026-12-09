@@ -1,7 +1,10 @@
 package catalog
 
 import (
+	"errors"
 	"fmt"
+	"time"
+	"unicode"
 )
 
 // Author describes the author of a book.
@@ -90,4 +93,45 @@ func (b *Book) AgeCategory() string {
 	default:
 		return "contemporary"
 	}
+}
+
+// isValidISBN checks ISBN validation return true if does and false if doesn't
+func isValidISBN(s string) bool {
+	if len(s) != 13 {
+		return false
+	}
+	for _, r := range s {
+		if !unicode.IsDigit(r) {
+			return false
+		}
+	}
+	return true
+}
+
+// validate checks the book fields and returns all errors found,
+// joined into a single error, or nil if the book is valid.
+func validate(b *Book) error {
+	var errs []error
+
+	if b.Title == "" {
+		errs = append(errs, &ValidationError{Field: "Title", Msg: "must not be empty"})
+	}
+
+	if b.Year > time.Now().Year() {
+		errs = append(errs, &ValidationError{Field: "Year", Msg: "must not be in the future"})
+	}
+
+	if !isValidISBN(b.ISBN) {
+		errs = append(errs, &ValidationError{Field: "ISBN", Msg: "must be 13 digits"})
+	}
+
+	return errors.Join(errs...)
+
+	// * nil-pointer panic error e.g
+
+	// var ve *ValidationError
+	// if len(errs) > 0 {
+	// 	return errors.Join(errs...)
+	// }
+	// return ve
 }

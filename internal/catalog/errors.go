@@ -2,6 +2,20 @@ package catalog
 
 import "errors"
 
+// ValidationError describes a book field that failed validation.
+// AddBook returns one Validation Error per invalid field,
+// joined with errors.Join.
+type ValidationError struct {
+	Field string // name of the invalid field, e.g "Title"
+	Msg   string // what is wrong with the field
+}
+
+// Error returns the field name followed by the problem,
+// e.g. "Title: must no be empty".
+func (e *ValidationError) Error() string {
+	return e.Field + ": " + e.Msg
+}
+
 // Sentinel errors returned by Library and Book methods.
 // Callers should check them with errors.Is.
 var (

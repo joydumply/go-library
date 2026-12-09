@@ -32,7 +32,9 @@ func seedLibrary() *catalog.Library {
 	kobzar.Notes = "First edition reprint"
 
 	for _, b := range []*catalog.Book{dune, crime, orwell, gopl, master, kobzar} {
-		lib.Add(b)
+		if err := lib.AddBook(b); err != nil {
+			panic(err)
+		}
 	}
 
 	_ = orwell.CheckOut()
@@ -160,5 +162,17 @@ func demoBorrow(lib *catalog.Library) {
 				fmt.Println(next, "borrowed Dune")
 			}
 		}
+	}
+}
+
+func demoValidation(lib *catalog.Library) {
+	fmt.Println("== validation ==")
+	bad := catalog.NewBook("", "12-3", 3000, catalog.Author{})
+
+	err := lib.AddBook(bad)
+	fmt.Println(err)
+
+	if ve, ok := errors.AsType[*catalog.ValidationError](err); ok {
+		fmt.Println("first invalid field:", ve.Field)
 	}
 }

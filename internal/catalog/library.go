@@ -18,10 +18,15 @@ func New() *Library {
 	}
 }
 
-// Add adds a book to the library.
+// AddBook validates the book and adds it to the library.
+// It returns the validation errors joined together if the book is invalid.
 // A book with the same ISBN replaces the existing one.
-func (l *Library) Add(b *Book) {
+func (l *Library) AddBook(b *Book) error {
+	if err := validate(b); err != nil {
+		return fmt.Errorf("add book %q: %w", b.Title, err)
+	}
 	l.books[b.ISBN] = b
+	return nil
 }
 
 // Stats returns the total number of books in the library

@@ -18,5 +18,5 @@ func main() {
 	demoStats(lib)
 	demoKinds(dune, mag)
 	demoBorrow(lib)
-
+	demoValidation(lib)
 }
