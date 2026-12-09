@@ -9,12 +9,14 @@ import (
 // Library stores books and manages their checkout.
 type Library struct {
 	books map[string]*Book
+	loans map[string]*Loan
 }
 
 // New returns an empty library.
 func New() *Library {
 	return &Library{
 		books: make(map[string]*Book),
+		loans: make(map[string]*Loan),
 	}
 }
 
@@ -87,6 +89,9 @@ func (l *Library) Borrow(isbn, reader string) error {
 	if err := b.CheckOut(); err != nil {
 		return fmt.Errorf("borrow book %s: %w", isbn, err)
 	}
+
+	l.loans[isbn] = NewLoan(isbn, reader)
+
 	return nil
 }
 
@@ -101,5 +106,8 @@ func (l *Library) Return(isbn string) error {
 	if err := b.Return(); err != nil {
 		return fmt.Errorf("return book %s: %w", isbn, err)
 	}
+
+	delete(l.loans, isbn)
+
 	return nil
 }
